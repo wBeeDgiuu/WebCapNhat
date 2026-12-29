@@ -2,12 +2,10 @@
 import 'dotenv/config';
 import fs from 'node:fs';
 import path from 'node:path';
-import type { FeedSnapshot, GroundedSource, SyncStatus } from '../src/shared/types.ts';
-import { createGeminiClient } from './gemini.ts';
-import { getDateKeyInVietnam } from './helpers.ts';
-import { fetchHongguoFromGemini } from './hongguo.ts';
+import type { FeedSnapshot, SyncStatus } from '../src/shared/types.ts';
+import { fetchHongguo } from './hongguo.ts';
 import { buildFeedSnapshot, catalogFromFeed, type Catalog } from './snapshot.ts';
-import { fetchYouTubeDirectApi, fetchYouTubeFromGemini } from './youtube.ts';
+import { fetchYouTube } from './youtube.ts';
 
 const FEED_FILE = path.resolve('public/data/feed.json');
 
@@ -25,73 +23,41 @@ async function loadPreviousFeed(): Promise<Partial<FeedSnapshot> | null> {
   return null;
 }
 
-function formatUpstreamSyncError(err: unknown): string {
-  const raw = err instanceof Error ? err.message : String(err);
-  if (raw.includes('429') || raw.includes('RESOURCE_EXHAUSTED') || raw.toLowerCase().includes('quota')) {
-    return 'Hạn mức tìm kiếm AI tạm thời bị giới hạn (429). Bạn có thể kiểm tra hạn mức hoặc chọn khóa API có thanh toán rồi chạy lại đồng bộ.';
-  }
-  if (raw.includes('403') || raw.includes('PERMISSION_DENIED') || raw.includes('API_KEY_INVALID')) {
-    return 'Khóa API chưa hợp lệ hoặc chưa đủ quyền. Vui lòng kiểm tra khóa trong file .env hoặc GitHub Secrets.';
-  }
-  return raw.slice(0, 260) || 'Lỗi không xác định khi đồng bộ dữ liệu.';
-}
-
 async function main(): Promise<void> {
   const catalog: Catalog = catalogFromFeed(await loadPreviousFeed());
-  const todayKey = getDateKeyInVietnam();
-  const ai = createGeminiClient();
   const errors: string[] = [];
-  const sources: GroundedSource[] = [];
   let updated = false;
 
-  const [daily, monthly] = await Promise.all([
-    fetchYouTubeDirectApi('day').catch(() => null),
-    fetchYouTubeDirectApi('month').catch(() => null),
-  ]);
-  if (daily) catalog.youtubeDaily = daily;
-  if (monthly) catalog.youtubeMonthly = monthly;
-  if (daily || monthly) updated = true;
-
-  if (!ai) {
-    errors.push('Chưa có GEMINI_API_KEY nên chưa tìm được phim mới.');
-  } else {
-    // Chạy lần lượt để tránh vượt giới hạn tần suất
-    if (!daily || !monthly) {
-      try {
-        const res = await fetchYouTubeFromGemini(ai, todayKey, {
-          daily: catalog.youtubeDaily,
-          monthly: catalog.youtubeMonthly,
-        });
-        if (!daily && res.daily.length) catalog.youtubeDaily = res.daily;
-        if (!monthly && res.monthly.length) catalog.youtubeMonthly = res.monthly;
-        sources.push(...res.sources);
-        if (res.daily.length || res.monthly.length) updated = true;
-      } catch (err) {
-        errors.push(formatUpstreamSyncError(err));
-      }
-    }
+  const step = async (run: () => Promise<void>) => {
     try {
-      const res = await fetchHongguoFromGemini(ai, todayKey, catalog.hongguoDramas);
-      if (res.dramas.length) {
-        catalog.hongguoDramas = res.dramas;
-        updated = true;
-      }
-      sources.push(...res.sources);
+      await run();
+      updated = true;
     } catch (err) {
-      errors.push(formatUpstreamSyncError(err));
+      errors.push(err instanceof Error ? err.message : String(err));
     }
+  };
+
+  if (process.env.YOUTUBE_API_KEY?.trim()) {
+    await step(async () => {
+      catalog.youtubeDaily = await fetchYouTube('day', catalog.youtubeDaily);
+      catalog.youtubeMonthly = await fetchYouTube('month', catalog.youtubeMonthly);
+    });
+  } else {
+    errors.push('Chưa có YOUTUBE_API_KEY nên chưa tìm được video YouTube.');
   }
+
+  await step(async () => {
+    catalog.hongguoDramas = await fetchHongguo(catalog.hongguoDramas);
+  });
 
   if (updated) {
     catalog.lastSyncedAt = new Date().toISOString();
-    catalog.syncMode = daily || monthly ? 'youtube_api_hybrid' : 'gemini_search';
+    catalog.syncMode = process.env.YOUTUBE_API_KEY ? 'youtube_api' : 'web';
   }
-  if (sources.length) {
-    catalog.groundedSources = [...new Map(sources.map((s) => [s.url, s])).values()].slice(0, 12);
-  }
+  catalog.groundedSources = [{ title: 'Hongguo · AI mới ra', url: 'https://hongguoduanju.com/rank/new-ai-drama' }];
 
   const status: SyncStatus = !updated && errors.length ? 'error' : 'ready';
-  const feed = buildFeedSnapshot(catalog, status, errors[0] ?? null);
+  const feed = buildFeedSnapshot(catalog, status, errors.join(' ') || null);
   fs.mkdirSync(path.dirname(FEED_FILE), { recursive: true });
   fs.writeFileSync(FEED_FILE, JSON.stringify(feed, null, 2), 'utf8');
 

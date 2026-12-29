@@ -33,7 +33,7 @@ export function HeroSpotlight({
               Phim AI &amp; Hongguo 16:9 cập nhật mỗi ngày
             </h1>
             <p className="max-w-xl text-[15px] leading-relaxed text-[#98A2B3]">
-              Theo dõi 10 phim AI định dạng ngang 16:9 nổi nhất trên YouTube cùng toàn bộ phim
+              Theo dõi tối đa 25 phim AI định dạng ngang 16:9 nổi nhất trên YouTube cùng toàn bộ phim
               Hongguo 16:9 trong ngày, chia rõ theo từng thể loại rồi xếp theo độ nổi hoặc mới nhất.
             </p>
           </div>
@@ -104,7 +104,7 @@ export function HeroSpotlight({
                   Top phim AI 16:9 trên YouTube hôm nay
                 </h2>
                 <p className="mt-1 text-xs text-[#CBD5E1]">
-                  Dữ liệu được đồng bộ định kỳ từ tìm kiếm web.
+                  Dữ liệu được đồng bộ định kỳ từ YouTube và Hongguo.
                 </p>
               </>
             )}
@@ -116,7 +116,7 @@ export function HeroSpotlight({
         <div className="p-4 sm:p-5">
           <p className="text-xs text-[#98A2B3]">YouTube AI 16:9 hôm nay</p>
           <p className="mt-1.5 font-mono text-2xl font-semibold tabular-nums text-[#F5F3EF]">
-            {snapshot ? `${snapshot.counts.youtubeDaily}/10` : '—'}
+            {snapshot ? `${snapshot.counts.youtubeDaily}/25` : '—'}
           </p>
           <p className="mt-1 text-xs text-[#98A2B3]">Xếp theo độ nổi tiếng</p>
         </div>

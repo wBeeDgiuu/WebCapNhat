@@ -18,13 +18,12 @@ export function catalogFromFeed(feed: Partial<FeedSnapshot> | null): Catalog {
   for (const d of [...(feed?.hongguoPopularMonth ?? []), ...(feed?.hongguoPopularToday ?? [])]) {
     dramas.set(d.id, d);
   }
-  const todayKey = getDateKeyInVietnam();
   return {
     lastSyncedAt: feed?.lastSyncedAt ?? null,
     syncMode: feed?.syncMode ?? 'none',
     youtubeDaily: feed?.youtubeDaily ?? [],
     youtubeMonthly: feed?.youtubeMonthly ?? [],
-    hongguoDramas: [...dramas.values()].map((d) => ({ ...d, isToday: d.releasedDateKey === todayKey })),
+    hongguoDramas: [...dramas.values()].filter((d) => typeof d.dateKnown === 'boolean'),
     groundedSources: feed?.groundedSources ?? [],
   };
 }
@@ -46,12 +45,12 @@ export function buildFeedSnapshot(
   const todayKey = getDateKeyInVietnam();
   const youtubeDaily = [...catalog.youtubeDaily]
     .sort((a, b) => b.popularityScore - a.popularityScore || b.views - a.views)
-    .slice(0, 10)
+    .slice(0, 25)
     .map((f, i) => ({ ...f, rank: i + 1 }));
 
   const youtubeMonthly = [...catalog.youtubeMonthly]
     .sort((a, b) => b.popularityScore - a.popularityScore || b.views - a.views)
-    .slice(0, 10)
+    .slice(0, 25)
     .map((f, i) => ({ ...f, rank: i + 1 }));
 
   // STRICT: Only films released today for hongguoAllToday — take ALL of them (no cap of 10!)
@@ -63,15 +62,10 @@ export function buildFeedSnapshot(
     hongguoAllToday.filter((d) => d.isPopularToday)
   );
 
-  const hongguoPopularToday = [...catalog.hongguoDramas]
-    .filter((d) => d.isPopularToday || d.isToday)
-    .sort((a, b) => b.heatIndex - a.heatIndex || new Date(b.releasedAt).getTime() - new Date(a.releasedAt).getTime())
-    .map((d, i) => ({ ...d, rank: i + 1 }));
+  const hongguoPopularToday = sortHongguoToday(hongguoAllToday);
 
-  const hongguoPopularMonth = [...catalog.hongguoDramas]
-    .filter((d) => d.isPopularMonth || !d.isToday || d.isPopularToday)
-    .sort((a, b) => b.heatIndex - a.heatIndex)
-    .map((d, i) => ({ ...d, rank: i + 1 }));
+  // "month" trên giao diện giờ là 7 ngày
+  const hongguoPopularMonth = sortHongguoToday(catalog.hongguoDramas);
 
   return {
     serverTime: new Date().toISOString(),

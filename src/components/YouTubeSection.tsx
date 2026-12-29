@@ -46,7 +46,7 @@ export function YouTubeSection({
             f.genre.toLowerCase().includes(trimmed)
         )
       : base;
-    return filtered.slice(0, 10);
+    return filtered.slice(0, 25);
   }, [daily, monthly, period, query]);
 
   return (
@@ -55,10 +55,10 @@ export function YouTubeSection({
         <div>
           <p className="text-xs font-medium text-[#F59E0B]">YouTube · Khung hình ngang 16:9</p>
           <h2 className="mt-1 font-display text-2xl font-bold tracking-tight text-[#F5F3EF]">
-            Top 10 phim AI nổi tiếng
+            Top 25 phim AI đang hot
           </h2>
           <p className="mt-1 text-sm text-[#98A2B3]">
-            Sắp xếp theo độ nổi tiếng, giới hạn đúng 10 video định dạng 16:9 cho mỗi kỳ.
+            Sắp xếp theo độ nổi tiếng, tối đa 25 video định dạng 16:9 cho mỗi kỳ.
           </p>
         </div>
 
@@ -79,7 +79,7 @@ export function YouTubeSection({
                   : 'text-[#98A2B3] hover:text-[#F5F3EF]'
               }`}
             >
-              Trong ngày ({daily.slice(0, 10).length})
+              Trong ngày ({daily.slice(0, 25).length})
             </button>
             <button
               type="button"
@@ -92,7 +92,7 @@ export function YouTubeSection({
                   : 'text-[#98A2B3] hover:text-[#F5F3EF]'
               }`}
             >
-              Trong tháng ({monthly.slice(0, 10).length})
+              7 ngày ({monthly.slice(0, 25).length})
             </button>
           </div>
 
@@ -364,7 +364,7 @@ export function YouTubeSection({
             onClick={onSeeAll}
             className="min-h-[40px] text-sm font-medium text-[#F59E0B] transition-opacity hover:opacity-80"
           >
-            Xem đầy đủ Top 10 YouTube AI →
+            Xem đầy đủ Top 25 YouTube AI →
           </button>
         </div>
       )}

@@ -46,7 +46,7 @@ export function HongguoSection({
   // Step 1: pick genre (or view all grouped by genre)
   const [selectedGenre, setSelectedGenre] = useState<string>('ALL');
   // Step 2: pick timeframe & sort order (popularity vs newest today)
-  const [filter, setFilter] = useState<HongguoFilter>('popular_new_today');
+  const [filter, setFilter] = useState<HongguoFilter>('popular_month');
   const [sortBy, setSortBy] = useState<HongguoSort>('hybrid');
   const [viewMode, setViewMode] = useState<'cards' | 'table'>('cards');
   const [query, setQuery] = useState('');
@@ -120,7 +120,7 @@ export function HongguoSection({
     { id: 'popular_new_today', label: 'Nổi mới hôm nay', count: popularNewToday.length },
     { id: 'all_today', label: 'Tất cả mới ra', count: allToday.length },
     { id: 'popular_today', label: 'Nổi trong ngày', count: popularToday.length },
-    { id: 'popular_month', label: 'Nổi trong tháng', count: popularMonth.length },
+    { id: 'popular_month', label: '7 ngày qua', count: popularMonth.length },
   ];
 
   const sortOptions: Array<{ id: HongguoSort; label: string }> = [

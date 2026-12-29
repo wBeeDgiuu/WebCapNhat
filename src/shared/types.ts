@@ -38,6 +38,7 @@ export interface HongguoDrama {
   prevRank: number;
   releasedAt: string;
   releasedDateKey: string;
+  dateKnown: boolean; // false: không biết chính xác ngày đăng
   releasedTimeLabel: string;
   isToday: boolean;
   isPopularToday: boolean;
@@ -58,7 +59,7 @@ export interface FeedSnapshot {
   lastSyncedAt: string | null;
   syncStatus: SyncStatus;
   syncError: string | null;
-  syncMode: 'gemini_search' | 'youtube_api_hybrid' | 'none';
+  syncMode: 'youtube_api' | 'web' | 'none';
   youtubeDaily: YouTubeFilm[];
   youtubeMonthly: YouTubeFilm[];
   hongguoAllToday: HongguoDrama[];
