@@ -1,0 +1,6 @@
+{
+  "name": "CinePulse",
+  "description": "Theo dõi phim AI 16:9 nổi tiếng trên YouTube và toàn bộ phim Hongguo 16:9 chia theo thể loại, xếp theo độ nổi hoặc mới nhất trong ngày với cập nhật thời gian thực mỗi 5 giây.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
